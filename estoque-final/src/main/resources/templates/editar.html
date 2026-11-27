@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstoquePro | Editar produto</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><div class="brand"><div class="brand-icon">EP</div><div><h1>EstoquePro</h1><p>Controle de estoque • SENAI</p></div></div><div class="topbar-status"><span class="status-dot"></span> Sistema online</div></div></header>
+  <main class="container narrow">
+    <section class="hero compact"><div><span class="eyebrow">INVENTÁRIO</span><h2>Editar produto</h2><p>Atualize os dados do item selecionado.</p></div><a th:href="@{/}" class="btn btn-light">← Voltar</a></section>
+    <section class="card edit-card">
+      <div class="edit-product"><span class="id-pill" th:text="'#' + ${produto.id}">#1</span><div><h3 th:text="${produto.nome}">Produto</h3><span>Dados atuais do cadastro</span></div></div>
+      <form th:action="@{/atualizar}" th:object="${produto}" method="post" class="form-grid edit-form">
+        <input type="hidden" th:field="*{id}">
+        <div class="field full"><label for="nome">Nome do produto</label><input type="text" id="nome" th:field="*{nome}" required maxlength="100"></div>
+        <div class="field"><label for="categoria">Categoria</label><input type="text" id="categoria" th:field="*{categoria}" maxlength="80"></div>
+        <div class="field"><label for="preco">Preço unitário</label><div class="input-prefix"><span>R$</span><input type="number" step="0.01" min="0" id="preco" th:field="*{preco}" required></div></div>
+        <div class="field"><label for="quantidade">Quantidade</label><input type="number" min="0" id="quantidade" th:field="*{quantidade}" required></div>
+        <div class="form-actions"><a th:href="@{/}" class="btn btn-light">Cancelar</a><button type="submit" class="btn btn-primary">Salvar alterações</button></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

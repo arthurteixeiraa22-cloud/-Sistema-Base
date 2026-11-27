@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstoquePro | Controle de Estoque</title>
+  <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">EP</div>
+        <div>
+          <h1>EstoquePro</h1>
+          <p>Controle de estoque • SENAI</p>
+        </div>
+      </div>
+      <div class="topbar-status"><span class="status-dot"></span> Sistema online</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">PAINEL DE CONTROLE</span>
+        <h2>Visão geral do estoque</h2>
+        <p>Acompanhe produtos, quantidades, valores e itens que precisam de reposição.</p>
+      </div>
+      <a href="#cadastro" class="btn btn-primary btn-large">+ Novo produto</a>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Produtos cadastrados</span>
+        <strong th:text="${totalProdutos}">0</strong>
+        <span class="stat-help">Itens no catálogo</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Unidades em estoque</span>
+        <strong th:text="${totalUnidades}">0</strong>
+        <span class="stat-help">Quantidade total</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-label">Valor do estoque</span>
+        <strong th:text="'R$ ' + ${#numbers.formatDecimal(valorTotal, 1, 2)}">R$ 0,00</strong>
+        <span class="stat-help">Valor estimado dos produtos</span>
+      </div>
+      <div class="stat-card warning-card">
+        <span class="stat-label">Estoque baixo</span>
+        <strong th:text="${produtosBaixo}">0</strong>
+        <span class="stat-help">Produtos com menos de 5 unidades</span>
+      </div>
+    </section>
+
+    <section class="layout-grid">
+      <section class="card" id="cadastro">
+        <div class="card-title">
+          <div><span class="section-kicker">CADASTRO</span><h3>Novo produto</h3></div>
+        </div>
+        <form th:action="@{/salvar}" th:object="${novoProduto}" method="post" class="form-grid">
+          <div class="field full">
+            <label for="nome">Nome do produto</label>
+            <input type="text" id="nome" th:field="*{nome}" placeholder="Ex.: Mouse Gamer" required maxlength="100">
+          </div>
+          <div class="field">
+            <label for="categoria">Categoria</label>
+            <input type="text" id="categoria" th:field="*{categoria}" placeholder="Ex.: Periféricos" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="preco">Preço unitário</label>
+            <div class="input-prefix"><span>R$</span><input type="number" step="0.01" min="0" id="preco" th:field="*{preco}" placeholder="0,00" required></div>
+          </div>
+          <div class="field">
+            <label for="quantidade">Quantidade</label>
+            <input type="number" min="0" id="quantidade" th:field="*{quantidade}" placeholder="0" required>
+          </div>
+          <button type="submit" class="btn btn-primary submit-btn">Cadastrar produto</button>
+        </form>
+      </section>
+
+      <section class="card quick-card">
+        <div class="card-title">
+          <div><span class="section-kicker">RESUMO</span><h3>Indicadores rápidos</h3></div>
+        </div>
+        <div class="quick-list">
+          <div><span>Categorias</span><strong th:text="${totalCategorias}">0</strong></div>
+          <div><span>Produtos em situação normal</span><strong th:text="${totalProdutos - produtosBaixo}">0</strong></div>
+          <div><span>Limite de alerta</span><strong>&lt; 5 un.</strong></div>
+        </div>
+        <a href="#produtos" class="text-link">Ver produtos cadastrados →</a>
+      </section>
+    </section>
+
+    <section class="card" id="produtos">
+      <div class="card-header-row">
+        <div><span class="section-kicker">INVENTÁRIO</span><h3>Produtos em estoque</h3></div>
+        <span class="count-badge" th:text="${#lists.size(produtos)} + ' exibidos'">0 exibidos</span>
+      </div>
+
+      <form method="get" th:action="@{/}" class="filters">
+        <div class="search-box">
+          <span>⌕</span>
+          <input type="text" name="nome" th:value="${filtroNome}" placeholder="Buscar por nome...">
+        </div>
+        <select name="categoria">
+          <option value="">Todas as categorias</option>
+          <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}" th:selected="${cat.equalsIgnoreCase(filtroCategoria)}"></option>
+        </select>
+        <label class="check-filter"><input type="checkbox" name="baixo" value="true" th:checked="${filtroBaixo}"> Somente estoque baixo</label>
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a th:href="@{/}" class="btn btn-light">Limpar</a>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Valor total</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="prod : ${produtos}" th:classappend="${prod.estoqueBaixo()} ? 'estoque-baixo'">
+              <td><span class="id-pill" th:text="'#' + ${prod.id}">#1</span></td>
+              <td><div class="product-name" th:text="${prod.nome}">Mouse Gamer</div><small th:if="${prod.estoqueBaixo()}" class="low-label">Reposição recomendada</small></td>
+              <td><span class="category-pill" th:text="${prod.categoria != null && !prod.categoria.isBlank() ? prod.categoria : 'Sem categoria'}">Periféricos</span></td>
+              <td th:text="'R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 2)}">R$ 150,00</td>
+              <td><strong th:text="${prod.quantidade}">10</strong> un.</td>
+              <td><strong th:text="'R$ ' + ${#numbers.formatDecimal(prod.calcularValorTotalEstoque(), 1, 2)}">R$ 1.500,00</strong></td>
+              <td class="acoes">
+                <a th:href="@{/adicionar/{id}(id=${prod.id})}" class="action add" title="Adicionar unidade">+</a>
+                <a th:href="@{/remover/{id}(id=${prod.id})}" class="action sub" title="Remover unidade">−</a>
+                <a th:href="@{/editar/{id}(id=${prod.id})}" class="action edit" title="Editar">✎</a>
+                <a th:href="@{/excluir/{id}(id=${prod.id})}" class="action delete" title="Excluir" onclick="return confirm('Tem certeza que deseja excluir este produto?')">×</a>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(produtos)}"><td colspan="7" class="vazio"><div class="empty-icon">📦</div><strong>Nenhum produto encontrado</strong><span>Tente alterar os filtros ou cadastre um novo produto.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer><span>EstoquePro</span> • Projeto Integrador SENAI • Controle de Estoque Web</footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('input[type="number"]').forEach(function(input) {
+      input.addEventListener('wheel', function(e) { e.target.blur(); });
+    });
+  </script>
+</body>
+</html>
